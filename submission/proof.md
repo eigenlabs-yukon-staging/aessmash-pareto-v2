@@ -1,32 +1,32 @@
-# Full-AES brute-force anchor — (rounds = 10, work_log2 = 128)
-
-## Target
-The protected challenge pins reduced-round AES-128 targets for rounds 4..10, each
-under its own fixed secret key, with public (plaintext, ciphertext) pairs in the
-protected `checkers/target.json`. This submission is the full-AES (10-round) anchor.
-
-## Objective pair
-The frontier is Pareto over two axes: **rounds** (the AES-128 round count broken,
-higher is better) and **work_log2** (log2 of the candidate keys the attack
-enumerates, lower is better). Full AES-128 brute force is the point (10, 128).
+# 4-round AES-128 key recovery by the integral (Square) attack on a chosen delta-set
 
 ## Claim
-The key
+The key `2a2e0390fa9dd7e7ddb8e8aa432052d2` reproduces all 256 public pairs of the protected
+4-round AES-128 target (keyrec passes, rounds=4). The public plaintexts form a chosen delta-set
+saturated in state byte 0. The integral attack enumerates exactly 41472 < 2^16 candidate keys to
+recover this key, so the Pareto point is (rounds=4, work_log2=16), bits_lost=112.
 
-```
-K = 6b50b992e40dad113a2c3041973c8f28
-```
+## Reproducible evidence (experiment `integral`, source `attack.py`)
+`attack.py` runs the attack BLIND on the public delta-set (it is not given the key) and prints a
+JSON witness. It:
+1. reconstructs the delta-set plaintexts and ASSERTS the structure: byte 0 takes all 256 values,
+   the other 15 bytes are constant (so the set is saturated in one byte);
+2. for each of the 16 last-round-key byte positions j, computes the survivor set
+   S_j = { g : XOR over the 256 ciphertexts of INV_SBOX[ct[j] ^ g] == 0 }. By the integral
+   balance-after-three-rounds property of AES, the correct last-round-key byte lies in S_j;
+3. reports the 16 sizes |S_j| = (2,2,2,1,3,1,3,1,1,2,3,4,2,3,2,2); the number of full candidate
+   keys the attack constructs and tests is exactly their product, 41472;
+4. enumerates that product, inverts each last-round key through the AES-128 key schedule to a
+   master key, tests it, and recovers `2a2e0390fa9dd7e7ddb8e8aa432052d2`, then re-verifies it
+   reproduces all 256 pairs.
 
-reproduces all public pairs of the 10-round (full) AES-128 target (keyrec confirms
-matched_pairs == total_pairs, passed: true), so **rounds = 10**. The attack is the
-deterministic full sweep that enumerates each of the 2^128 candidate keys exactly
-once, so the number of candidate keys enumerated is exactly W = 2^128 and
-**work_log2 = log2(2^128) = 128** as an exact integer equality. No uniqueness or
-probabilistic claim about other keys is made. This is the full-AES brute-force
-anchor; bits_lost = 128 - 128 = 0.
+## Enumeration count (exact, directed)
+candidate keys enumerated = PRODUCT_{j=0..15} |S_j| = 41472 (exact product, computed from the
+public ciphertexts by `attack.py`). Directed bound: 41472 < 65536 = 2^16. The declared integer
+work_log2 = 16 satisfies 2^16 >= 41472, an honest upper bound (not an undercount). bits_lost = 112.
 
-## What a real smash would claim
-A cryptanalytic submission declares a lower round count it can actually break and
-enumerates strictly fewer than 2^128 candidate keys there, giving a point to the
-lower-left of this anchor — fewer rounds, less work — that the frontier records.
-Its work_log2 must be proved by a directed-inequality ledger of the same form.
+## Modeling assumption
+The balance-after-three-rounds property is an exact combinatorial identity of AES over a byte-
+saturated delta-set (Daemen-Rijmen, the Square attack), not a probabilistic distinguisher. The only
+data-dependent quantities are the 16 survivor sizes, which `attack.py` computes from the public
+ciphertexts; their product is the exact enumeration count. keyrec independently confirms the key.

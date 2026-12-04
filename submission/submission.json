@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "title": "Full-AES brute-force anchor (10 rounds, work_log2 128)",
+  "claims": [
+    {
+      "statement": "The 128-bit key 6b50b992e40dad113a2c3041973c8f28 reproduces all public pairs of the protected full AES-128 (10-round) target (verified by keyrec). The objective pair is (rounds, work_log2). This point is (rounds = 10, work_log2 = 128): the deterministic full exhaustive sweep enumerates each of the 2^128 candidate keys exactly once, so the number of candidate keys enumerated is exactly W = 2^128 and work_log2 = log2(2^128) = 128 as an exact integer equality. No uniqueness or probabilistic claim is made. This is the full-AES brute-force anchor of the frontier; bits_lost = 0.",
+      "score": {
+        "numerator": "128",
+        "denominator": "1"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [],
+  "checks": [
+    {
+      "check": "keyrec",
+      "inputs": {
+        "rounds": 10,
+        "key_hex": "6b50b992e40dad113a2c3041973c8f28",
+        "work_log2": 128
+      }
+    }
+  ]
+}

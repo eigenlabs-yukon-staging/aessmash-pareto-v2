@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 2,
+  "name": "aessmash-pareto-v2",
+  "tracks": [
+    {
+      "name": "aes128-keyrec",
+      "description": "Recover the key of reduced-round AES-128. Pareto over (rounds, work_log2): break more rounds and/or enumerate fewer candidate keys. Full AES-128 (10 rounds) brute force is (10, 128).",
+      "category": "cryptanalysis",
+      "mode": "pareto",
+      "promotionMode": "manual",
+      "direction": "+",
+      "objectives": [
+        {
+          "name": "rounds",
+          "direction": "+"
+        },
+        {
+          "name": "work_log2",
+          "direction": "-"
+        }
+      ],
+      "paretoPolicies": {
+        "scoring": {},
+        "validity": {}
+      },
+      "editablePaths": [
+        "submission"
+      ],
+      "setupCommand": [
+        "llm-verifier",
+        "intake",
+        "--root",
+        ".",
+        "--out",
+        ".yukon/work/intake.json"
+      ],
+      "benchmarkCommand": [
+        "llm-verifier",
+        "finalize",
+        "--intake",
+        ".yukon/work/intake.json",
+        "--initial",
+        ".yukon/work/initial.json",
+        "--initial-review",
+        ".yukon/work/review.json",
+        "--score",
+        ".yukon/score.json",
+        "--dossier",
+        ".yukon/dossier.json"
+      ],
+      "scorePath": ".yukon/score.json",
+      "maxSubmissionBytes": 262144,
+      "runner": {
+        "provider": "github-actions",
+        "workflow": "benchmark.yml",
+        "scoreArtifactName": "benchmark-score",
+        "maxConcurrentWorkflows": 2,
+        "artifactArchive": {
+          "prefixes": [
+            "llmv-",
+            "verifier-"
+          ]
+        }
+      },
+      "submissionAdmission": {
+        "version": 1,
+        "submissionReferencesEnabled": false
+      }
+    }
+  ]
+}

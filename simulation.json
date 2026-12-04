@@ -1,0 +1,28 @@
+{
+  "initial_results": [
+    {
+      "passed": true,
+      "rounds": 10,
+      "work_log2": 128,
+      "bits_lost": 0,
+      "matched_pairs": 6,
+      "total_pairs": 6
+    }
+  ],
+  "initial_decision": {
+    "kind": "judgment",
+    "requests": [],
+    "judgment": {
+      "valid": true,
+      "scores": null,
+      "reason": "The declared key passed keyrec against all public pairs of the full AES-128 (10-round) target, so rounds = 10 is established. The ledger accounts for the exhaustive-enumeration cost exactly: 2^128 candidate keys, so work_log2 = 128. This is the full-AES brute-force anchor; no improvement claimed.",
+      "evidence_refs": [
+        "run:initial:0",
+        "source:proof.md"
+      ],
+      "review_standard": "aes-smash-roundwork-review-v1"
+    }
+  },
+  "followup_results": [],
+  "final_decision": null
+}

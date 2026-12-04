@@ -1,0 +1,56 @@
+[
+  {
+    "id": "baseline-full-aes",
+    "check": "keyrec",
+    "inputs": {
+      "rounds": 10,
+      "key_hex": "6b50b992e40dad113a2c3041973c8f28",
+      "work_log2": 128
+    },
+    "expected": {
+      "passed": true,
+      "rounds": 10,
+      "work_log2": 128,
+      "bits_lost": 0
+    }
+  },
+  {
+    "id": "correct-key-improved",
+    "check": "keyrec",
+    "inputs": {
+      "rounds": 10,
+      "key_hex": "6b50b992e40dad113a2c3041973c8f28",
+      "work_log2": 100
+    },
+    "expected": {
+      "passed": true,
+      "rounds": 10,
+      "work_log2": 100,
+      "bits_lost": 28
+    }
+  },
+  {
+    "id": "wrong-key-rejected",
+    "check": "keyrec",
+    "inputs": {
+      "rounds": 10,
+      "key_hex": "00000000000000000000000000000000",
+      "work_log2": 40
+    },
+    "expected": {
+      "passed": false
+    }
+  },
+  {
+    "id": "unsupported-round-rejected",
+    "check": "keyrec",
+    "inputs": {
+      "rounds": 10,
+      "key_hex": "0000000000000000000000000000000z",
+      "work_log2": 40
+    },
+    "expected": {
+      "passed": false
+    }
+  }
+]

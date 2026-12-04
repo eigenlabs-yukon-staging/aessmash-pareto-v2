@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "id": "aessmash-pareto",
+  "rules_path": "rules.md",
+  "provider": {
+    "model": "gpt-6-astra"
+  },
+  "policies": {
+    "scoring": {},
+    "validity": {}
+  },
+  "supported_policies": {
+    "scoring": [
+      {
+        "selector": {},
+        "instructions": "The score is the pair (rounds, work_log2) from a passing keyrec result. rounds is the AES-128 round count the submission broke; work_log2 is the base-2 log of the candidate keys the attack enumerates. Accept them only when keyrec passes (the declared key reproduces every public pair of that round's target) AND the ledger in proof.md establishes the enumeration count by directed inequalities and exact products, stating any assumption. Full AES-128 (10 rounds) brute force is (10, 128); a point with work_log2 = 128 claims no improvement at that round. Higher rounds and lower work_log2 are both better. Never credit a lower work_log2 than the ledger proves, a round the key does not verify, or a count inferred from wall-clock time."
+      }
+    ],
+    "validity": [
+      {
+        "selector": {},
+        "instructions": "Valid when the declared (rounds, key) recovers that round's protected target (keyrec passed: true, every public pair) and the claim matches the declared rounds and work_log2. A correct key with an unjustified enumeration count is an invalid score, not a lower-scored one."
+      }
+    ]
+  },
+  "review_standard": "aes-smash-roundwork-review-v1",
+  "objectives": [
+    {
+      "name": "rounds",
+      "direction": "+",
+      "unit": "AES-128 rounds broken",
+      "semantics": "The AES-128 round count whose key the submission recovered, from a passing keyrec result. Higher is a deeper break; 10 is full AES-128. Supported rounds are 4..10.",
+      "score_source": {
+        "check": "keyrec",
+        "field": "rounds"
+      },
+      "score_minimum": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "score_maximum": {
+        "numerator": "10",
+        "denominator": "1"
+      }
+    },
+    {
+      "name": "work_log2",
+      "direction": "-",
+      "unit": "log2 candidate keys enumerated",
+      "semantics": "Base-2 logarithm of the candidate keys the attack enumerates to recover that round's key, from a passing keyrec result. Lower is a bigger break; exhaustive key search is 128.",
+      "score_source": {
+        "check": "keyrec",
+        "field": "work_log2"
+      },
+      "score_minimum": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "score_maximum": {
+        "numerator": "128",
+        "denominator": "1"
+      }
+    }
+  ],
+  "allow_unscored": true,
+  "limits": {
+    "max_followups": 0
+  },
+  "checkers": [
+    {
+      "id": "keyrec",
+      "description": "Verifies the declared 128-bit key reproduces every public pair of the declared round's reduced-round AES-128 target, and carries the declared round count and integer work_log2 in [0,128]. Rounds 4..10; 10 is full AES-128.",
+      "source": "checkers/keyrec.py",
+      "files": [
+        "checkers/keyrec.py",
+        "checkers/target.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rounds",
+          "key_hex",
+          "work_log2"
+        ],
+        "properties": {
+          "rounds": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 10
+          },
+          "key_hex": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 32
+          },
+          "work_log2": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 128
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "passed",
+          "rounds",
+          "work_log2",
+          "bits_lost",
+          "matched_pairs",
+          "total_pairs"
+        ],
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "rounds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "work_log2": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 128
+          },
+          "bits_lost": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 128
+          },
+          "matched_pairs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 256
+          },
+          "total_pairs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 256
+          }
+        }
+      },
+      "required_for_score": true
+    }
+  ]
+}
